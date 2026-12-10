@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre A1 Starters 線上仿真 MOCK 測驗原型</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 72px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .topbar {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: var(--accent);
+      color: #0f172a;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .timer-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .timer-box.warn { color: #f87171; border-color: #ef4444; }
+
+    button, select {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+    .btn-dark { background: #1e293b; color: #fff; border-color: #475569; }
+    .btn-dark:hover { background: #334155; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; font-weight: 600; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #0f172a; border: none; font-weight: 700; }
+    .btn-outline { background: #fff; color: var(--text); }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    .container {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      border-radius: 10px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+    }
+
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+
+    .part-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .part-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .part-title {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+    .part-sub {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .script-box {
+      display: none;
+      width: 100%;
+      background: #fff;
+      border: 1px dashed #93c5fd;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+      margin-top: 6px;
+      white-space: pre-line;
+    }
+    .script-box.show { display: block; }
+
+    /* Listening Part 1 */
+    .match-layout {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .match-layout { grid-template-columns: 1fr; }
+    }
+    .name-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .name-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .name-item.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .name-tag {
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .scene-wrapper {
+      position: relative;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e0f2fe;
+    }
+    .scene-wrapper svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.9);
+      color: #0f172a;
+      font-weight: 800;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+    /* Form inputs & Q rows */
+    .q-row {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .q-row.correct { border-color: var(--ok); background: #f0fdf4; }
+    .q-row.wrong { border-color: var(--err); background: #fef2f2; }
+
+    .q-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="text"] {
+      padding: 7px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 180px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Listening Part 3 */
+    .mc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mc-option {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+    }
+    .mc-option.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .mc-emoji { font-size: 2rem; display: block; margin-bottom: 4px; }
+
+    /* Listening Part 4 Palette */
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15,23,42,0.15); }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); }
+    .color-target { cursor: pointer; transition: 0.15s; }
+    .color-target:hover { opacity: 0.85; }
+
+    /* R&W Part 1 & 2 */
+    .rw1-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .toggle-group { display: flex; gap: 8px; margin-top: 8px; }
+    .toggle-btn {
+      flex: 1;
+      padding: 8px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      background: #fff;
+    }
+    .toggle-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* R&W Part 3 Scramble */
+    .tiles {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+    .tile {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    /* R&W Part 4 Cloze */
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .bank-chip {
+      padding: 5px 12px;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bank-chip.used { opacity: 0.45; text-decoration: line-through; }
+    .cloze-text {
+      line-height: 2.2;
+      font-size: 1rem;
+      background: #fff;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .cloze-input {
+      width: 115px !important;
+      padding: 3px 8px !important;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* R&W Part 5 Comic Strip */
+    .comic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) {
+      .comic-grid { grid-template-columns: 1fr; }
+    }
+    .comic-frame {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    /* Explanation & Result */
+    .exp-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+    }
+    .exp-box.show { display: block; }
+
+    #resultModal {
+      display: none;
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .score-pill {
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .score-pill strong { display: block; font-size: 1.4rem; color: var(--primary); }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 20px 16px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span>🎯 Pre A1 Starters 仿真 MOCK 測驗</span>
+      <span class="badge">原型 v1.0</span>
+    </div>
+    <div class="controls">
+      <select id="voiceAccent" title="切換語音口音">
+        <option value="en-GB">🇬🇧 UK 英式發音</option>
+        <option value="en-US">🇺🇸 US 美式發音</option>
+      </select>
+      <div id="timerDisplay" class="timer-box">Listening 20:00</div>
+      <button class="btn-dark" id="toggleTimerBtn">暫停計時</button>
+      <button class="btn-accent" id="submitExamBtn">交卷並自動批改</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 成績總結面板 -->
+  <div id="resultModal">
+    <h2 style="margin-top:0;">📊 測驗批改報告</h2>
+    <div class="score-grid">
+      <div class="score-pill">總分（滿分 45）<strong id="totalScore">0 / 45</strong></div>
+      <div class="score-pill">Listening（滿分 20）<strong id="lisScore">0 / 20</strong></div>
+      <div class="score-pill">Reading & Writing（滿分 25）<strong id="rwScore">0 / 25</strong></div>
+    </div>
+    <p id="resultAdvice" style="margin-bottom:12px;color:#334155;"></p>
+    <button class="btn-outline" onclick="resetExam()">🔄 重新作答（清除紀錄）</button>
+  </div>
+
+  <!-- 科目分頁 -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="listening">🎧 Listening 聽力測驗（20 題／20 分鐘）</button>
+    <button class="tab-btn" data-tab="rw">✏️ Reading & Writing 閱讀寫作（25 題／20 分鐘）</button>
+  </div>
+
+  <!-- ================= LISTENING SECTION ================= -->
+  <div id="listening" class="section-panel active">
+
+    <!-- Listening Part 1 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Listening Part 1 — 聽力人物配對（5 題）</h3>
+          <p class="part-sub">先點選左側人名，再點擊場景圖上對應人物的圓形標記點（1～6）。（含 1 題範例）</p>
+        </div>
+      </div>
+      <div class="audio-bar">
+        <button class="btn-primary" onclick="speakPart('L1')">🔊 播放 Part 1 對話</button>
+        <button class="btn-outline" onclick="stopSpeech()">⏹ 停止</button>
+        <button class="btn-outline" onclick="toggleScript('script-L1')">📄 顯示／隱藏聽力稿</button>
+        <div id="script-L1" class="script-box"></div>
+      </div>
+
+      <div class="match-layout">
+        <div class="name-list" id="l1-names"></div>
+        <div>
+          <div class="scene-wrapper" id="l1-scene">
+            <!-- 原創公園情境 SVG -->
+            <svg viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
+              <rect width="600" height="230" fill="#bae6fd"/>
+              <rect y="230" width="600" height="150" fill="#86efac"/>
+              <circle cx="530" cy="55" r="30" fill="#fde047"/>
+              <!-- 池塘 -->
+              <ellipse cx="470" cy="315" rx="95" ry="45" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+              <text x="455" y="320" font-size="22">🦆🦆</text>
+              <!-- 樹與溜滑梯 -->
+              <rect x="75" y="130" width="22" height="110" fill="#92400e"/>
+              <circle cx="86" cy="110" r="55" fill="#22c55e"/>
+              <!-- 人物圖示 -->
+              <!-- 點 1: 樹下看書女孩 (Example: Grace) -->
+              <g transform="translate(135,215)">
+                <circle cx="0" cy="-22" r="14" fill="#fed7aa"/>
+                <rect x="-12" y="-6" width="24" height="32" rx="6" fill="#ec4899"/>
+                <text x="-10" y="18" font-size="18">📖</text>
+              </g>
+              <!-- 點 2: 放風箏男孩 -->
+              <g transform="translate(230,175)">
+                <circle cx="0" cy="-22" r="14" fill="#fed7aa"/>
+                <rect x="-12" y="-6" width="24" height="32" rx="6" fill="#ef4444"/>
+                <line x1="10" y1="0" x2="55" y2="-75" stroke="#475569" stroke-width="2"/>
+                <polygon points="55,-95 70,-75 55,-55 40,-75" fill="#f59e0b"/>
+              </g>
+              <!-- 點 3: 騎腳踏車男孩 -->
+              <g transform="translate(345,185)">
+                <circle cx="0" cy="-22" r="14" fill="#fed7aa"/>
+                <rect x="-12" y="-6" width="24" height="30" rx="6" fill="#3b82f6"/>
+                <text x="-16" y="32" font-size="24">🚲</text>
+              </g>
+              <!-- 點 4: 池塘邊餵鴨女孩 -->
+              <g transform="translate(385,295)">
+                <circle cx="0" cy="-22" r="14" fill="#fed7aa"/>
+                <rect x="-12" y="-6" width="24" height="32" rx="6" fill="#a855f7"/>
+              </g>
+              <!-- 點 5: 抱小狗男孩 -->
+              <g transform="translate(95,310)">
+                <circle cx="0" cy="-22" r="14" fill="#fed7aa"/>
+                <rect x="-12" y="-6" width="24" height="32" rx="6" fill="#14b8a6"/>
+                <text x="8" y="12" font-size="20">🐶</text>
+              </g>
+              <!-- 點 6: 踢足球女孩 -->
+              <g transform="translate(250,315)">
+                <circle cx="0" cy="-22" r="14" fill="#fed7aa"/>
+                <rect x="-12" y="-6" width="24" height="32" rx="6" fill="#f97316"/>
+                <text x="16" y="24" font-size="20">⚽</text>
+              </g>
+            </svg>
+            <!-- 標記點 -->
+            <div class="hotspot" style="left:22.5%;top:50%;" onclick="selectHotspot(1)">1</div>
+            <div class="hotspot" style="left:38.5%;top:40%;" onclick="selectHotspot(2)">2</div>
+            <div class="hotspot" style="left:57.5%;top:43%;" onclick="selectHotspot(3)">3</div>
+            <div class="hotspot" style="left:64%;top:72%;" onclick="selectHotspot(4)">4</div>
+            <div class="hotspot" style="left:16%;top:76%;" onclick="selectHotspot(5)">5</div>
+            <div class="hotspot" style="left:41.5%;top:77%;" onclick="selectHotspot(6)">6</div>
+          </div>
+          <div id="l1-feedback" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listening Part 2 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Listening Part 2 — 聽寫名字或數字（5 題）</h3>
+          <p class="part-sub">聽對話，寫下正確的名字（注意拼字）或數字。（範例：新同學叫 <strong>Hugo</strong>，今年 <strong>9</strong> 歲）</p>
+        </div>
+      </div>
+      <div class="audio-bar">
+        <button class="btn-primary" onclick="speakPart('L2')">🔊 播放 Part 2 對話</button>
+        <button class="btn-outline" onclick="stopSpeech()">⏹ 停止</button>
+        <button class="btn-outline" onclick="toggleScript('script-L2')">📄 顯示／隱藏聽力稿</button>
+        <div id="script-L2" class="script-box"></div>
+      </div>
+      <div id="l2-questions"></div>
+    </div>
+
+    <!-- Listening Part 3 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Listening Part 3 — 三圖選擇題（5 題）</h3>
+          <p class="part-sub">聽每題簡短對話，點選正確的圖片（A、B 或 C）。</p>
+        </div>
+      </div>
+      <div class="audio-bar">
+        <button class="btn-primary" onclick="speakPart('L3')">🔊 播放 Part 3 全部對話</button>
+        <button class="btn-outline" onclick="stopSpeech()">⏹ 停止</button>
+        <button class="btn-outline" onclick="toggleScript('script-L3')">📄 顯示／隱藏聽力稿</button>
+        <div id="script-L3" class="script-box"></div>
+      </div>
+      <div id="l3-questions"></div>
+    </div>
+
+    <!-- Listening Part 4 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Listening Part 4 — 聽力指令著色（5 題）</h3>
+          <p class="part-sub">先點選下方色票，再點擊圖片中對應位置的氣球上色。（範例：窗邊的氣球為 <strong>red</strong>）</p>
+        </div>
+      </div>
+      <div class="audio-bar">
+        <button class="btn-primary" onclick="speakPart('L4')">🔊 播放 Part 4 對話</button>
+        <button class="btn-outline" onclick="stopSpeech()">⏹ 停止</button>
+        <button class="btn-outline" onclick="toggleScript('script-L4')">📄 顯示／隱藏聽力稿</button>
+        <div id="script-L4" class="script-box"></div>
+      </div>
+
+      <div class="palette" id="l4-palette"></div>
+      <div class="scene-wrapper" style="background:#fff;">
+        <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+          <!-- 背景線稿 -->
+          <rect x="20" y="20" width="560" height="300" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+          <!-- 窗戶 -->
+          <rect x="45" y="45" width="90" height="90" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+          <line x1="90" y1="45" x2="90" y2="135" stroke="#334155" stroke-width="2"/>
+          <line x1="45" y1="90" x2="135" y2="90" stroke="#334155" stroke-width="2"/>
+          <!-- 桌子與蛋糕 -->
+          <rect x="190" y="190" width="210" height="16" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <line x1="210" y1="206" x2="210" y2="295" stroke="#334155" stroke-width="3"/>
+          <line x1="380" y1="206" x2="380" y2="295" stroke="#334155" stroke-width="3"/>
+          <rect x="265" y="155" width="60" height="35" rx="4" fill="#fff" stroke="#334155" stroke-width="2"/>
+          <text x="278" y="150" font-size="18">🕯️🕯️</text>
+          <!-- 椅子 -->
+          <rect x="435" y="210" width="55" height="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <line x1="440" y1="222" x2="440" y2="295" stroke="#334155" stroke-width="3"/>
+          <line x1="485" y1="222" x2="485" y2="295" stroke="#334155" stroke-width="3"/>
+          <line x1="485" y1="165" x2="485" y2="210" stroke="#334155" stroke-width="3"/>
+          <!-- 小貓與禮物盒 -->
+          <text x="70" y="285" font-size="38">🐱</text>
+          <rect x="495" y="245" width="55" height="50" fill="#fff" stroke="#334155" stroke-width="2"/>
+          <line x1="522" y1="245" x2="522" y2="295" stroke="#334155" stroke-width="2"/>
+          <text x="155" y="170" font-size="34">🧒</text>
+
+          <!-- 範例氣球 (窗旁 - red) -->
+          <ellipse cx="155" cy="75" rx="18" ry="23" fill="#ef4444" stroke="#334155" stroke-width="2"/>
+          <text x="143" y="45" font-size="11" fill="#ef4444" font-weight="bold">範例</text>
+
+          <!-- 5 顆作答氣球 -->
+          <!-- Q1: 男孩手上 -->
+          <ellipse id="balloon-1" class="color-target" cx="195" cy="115" rx="18" ry="23" fill="#ffffff" stroke="#334155" stroke-width="2" onclick="paintBalloon(1)"/>
+          <text x="191" y="120" font-size="12" font-weight="bold" pointer-events="none">1</text>
+
+          <!-- Q2: 桌子底下 -->
+          <ellipse id="balloon-2" class="color-target" cx="295" cy="255" rx="22" ry="17" fill="#ffffff" stroke="#334155" stroke-width="2" onclick="paintBalloon(2)"/>
+          <text x="291" y="260" font-size="12" font-weight="bold" pointer-events="none">2</text>
+
+          <!-- Q3: 椅子上面 -->
+          <ellipse id="balloon-3" class="color-target" cx="462" cy="190" rx="18" ry="20" fill="#ffffff" stroke="#334155" stroke-width="2" onclick="paintBalloon(3)"/>
+          <text x="458" y="195" font-size="12" font-weight="bold" pointer-events="none">3</text>
+
+          <!-- Q4: 小貓後面 -->
+          <ellipse id="balloon-4" class="color-target" cx="52" cy="265" rx="17" ry="21" fill="#ffffff" stroke="#334155" stroke-width="2" onclick="paintBalloon(4)"/>
+          <text x="48" y="270" font-size="12" font-weight="bold" pointer-events="none">4</text>
+
+          <!-- Q5: 禮物盒上面 -->
+          <ellipse id="balloon-5" class="color-target" cx="522" cy="215" rx="18" ry="22" fill="#ffffff" stroke="#334155" stroke-width="2" onclick="paintBalloon(5)"/>
+          <text x="518" y="220" font-size="12" font-weight="bold" pointer-events="none">5</text>
+        </svg>
+      </div>
+      <div id="l4-feedback" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ================= READING & WRITING SECTION ================= -->
+  <div id="rw" class="section-panel">
+
+    <!-- R&W Part 1 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Reading & Writing Part 1 — 看圖判斷 ✔ 或 ✕（5 題）</h3>
+          <p class="part-sub">觀察圖片與句子，相符請選 <strong>✔</strong>，不符請選 <strong>✕</strong>。</p>
+        </div>
+      </div>
+      <div class="rw1-grid" id="rw1-questions"></div>
+    </div>
+
+    <!-- R&W Part 2 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Reading & Writing Part 2 — 看圖寫 yes 或 no（5 題）</h3>
+          <p class="part-sub">觀察客廳場景圖，判斷下列句子是否正確。</p>
+        </div>
+      </div>
+      <div class="scene-wrapper" style="margin-bottom:14px;background:#fefce8;">
+        <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+          <rect width="600" height="185" fill="#fef9c3"/>
+          <rect y="185" width="600" height="75" fill="#fed7aa"/>
+          <!-- 窗戶（關閉） -->
+          <rect x="40" y="30" width="85" height="85" fill="#bae6fd" stroke="#475569" stroke-width="3"/>
+          <line x1="82" y1="30" x2="82" y2="115" stroke="#475569" stroke-width="2"/>
+          <!-- 書櫃與檯燈 -->
+          <rect x="150" y="95" width="75" height="90" fill="#b45309"/>
+          <text x="172" y="88" font-size="32">🛋️💡</text>
+          <!-- 沙發與爸爸彈吉他 -->
+          <rect x="255" y="115" width="145" height="70" rx="12" fill="#f87171"/>
+          <text x="295" y="135" font-size="36">👨🎸</text>
+          <!-- 兩個小孩在跳舞 -->
+          <text x="240" y="225" font-size="36">👧👦</text>
+          <!-- 媽媽拿飲料 -->
+          <text x="455" y="160" font-size="36">👩🥤</text>
+          <!-- 扶手椅與椅子下的貓 -->
+          <rect x="490" y="165" width="75" height="55" rx="10" fill="#fb923c"/>
+          <text x="512" y="242" font-size="26">🐈</text>
+        </svg>
+      </div>
+      <div id="rw2-questions"></div>
+    </div>
+
+    <!-- R&W Part 3 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Reading & Writing Part 3 — 看圖拼字重組（5 題）</h3>
+          <p class="part-sub">根據圖片與提示的打亂字母，拼出正確英文單字。（範例：🐍 [k, a, s, e, n] → <strong>snake</strong>）</p>
+        </div>
+      </div>
+      <div id="rw3-questions"></div>
+    </div>
+
+    <!-- R&W Part 4 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Reading & Writing Part 4 — 短文選字填空（5 題）</h3>
+          <p class="part-sub">點選單字庫中的單字（或直接輸入），填入下方 1～5 空格中。（範例：<strong>animals</strong>）</p>
+        </div>
+      </div>
+      <div class="word-bank" id="rw4-bank"></div>
+      <div class="cloze-text">
+        <strong>Turtles 🐢</strong><br/>
+        Turtles are quiet <input type="text" class="cloze-input" value="animals" disabled /> (範例). Many turtles are green or brown.
+        Some turtles live in the sea and some live near <input type="text" id="rw4-1" class="cloze-input" placeholder="(1)" />.
+        A turtle has four short <input type="text" id="rw4-2" class="cloze-input" placeholder="(2)" /> and a hard shell on its
+        <input type="text" id="rw4-3" class="cloze-input" placeholder="(3)" />.
+        Turtles like eating plants and small <input type="text" id="rw4-4" class="cloze-input" placeholder="(4)" />.
+        In the afternoon, they often sleep on the warm <input type="text" id="rw4-5" class="cloze-input" placeholder="(5)" /> in the sun!
+      </div>
+      <div id="rw4-feedback" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- R&W Part 5 -->
+    <div class="part-card">
+      <div class="part-header">
+        <div>
+          <h3 class="part-title">Reading & Writing Part 5 — 看連環圖簡答・限填一字（5 題）</h3>
+          <p class="part-sub">觀察三張連續故事圖，每題請用 <strong>1 個英文單字（one-word answer）</strong> 回答。</p>
+        </div>
+      </div>
+      <div class="comic-grid">
+        <div class="comic-frame">
+          <div style="font-weight:700;margin-bottom:6px;">圖 1（廚房裡）</div>
+          <div style="font-size:2.4rem;">👩🍽️ &nbsp; 👦👧📦🕷️</div>
+          <p style="font-size:0.84rem;color:#475569;margin:6px 0 0;">媽媽在洗盤子，兩個小孩在地板玩盒子裡的玩具蜘蛛。</p>
+        </div>
+        <div class="comic-frame">
+          <div style="font-weight:700;margin-bottom:6px;">圖 2（櫃子前）</div>
+          <div style="font-size:2.4rem;">👩🪜 &nbsp; 👟🕷️</div>
+          <p style="font-size:0.84rem;color:#475569;margin:6px 0 0;">媽媽站在椅子上放盤子，玩具蜘蛛在媽媽的黃色鞋子上面。</p>
+        </div>
+        <div class="comic-frame">
+          <div style="font-weight:700;margin-bottom:6px;">圖 3（花園門口）</div>
+          <div style="font-size:2.4rem;">🌳👧👉👦 &nbsp; 😱👩</div>
+          <p style="font-size:0.84rem;color:#475569;margin:6px 0 0;">兩個小孩在花園裡大笑，女孩正用手指著嚇一跳的媽媽。</p>
+        </div>
+      </div>
+      <div id="rw5-questions"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  本頁面為自主開發之英語能力仿真練習原型，題目與插圖均為原創設計，與 Cambridge University Press & Assessment 無關。
+</footer>
+
+<script>
+  /* ================= 題庫資料定義 ================= */
+  const EXAM_DATA = {
+    L1: {
+      script: `Example: Look at the girl under the tree. Her name is Grace. She is reading a book.\n1. Who is the boy with the kite? That's Leo. He is running on the grass.\n2. There is a girl next to the water. Her name is Mia. She is giving bread to the ducks.\n3. Look at the boy on the bike. That's Sam. It's his new blue bike.\n4. Who is holding a brown puppy? That's Noah. He loves animals.\n5. Can you see the girl playing football? Her name is Chloe.`,
+      names: ["Grace (範例)", "Leo", "Mia", "Sam", "Noah", "Chloe", "Zoe"],
+      answers: {
+        "Grace (範例)": { point: 1, exp: "範例：樹下看書的女孩是 Grace（點 1）。", fixed: true },
+        "Leo": { point: 2, exp: "放風箏並穿著紅衣奔跑的男孩是 Leo（點 2）。" },
+        "Mia": { point: 4, exp: "在池塘邊餵鴨子的女孩是 Mia（點 4）。" },
+        "Sam": { point: 3, exp: "騎腳踏車的男孩是 Sam（點 3）。" },
+        "Noah": { point: 5, exp: "抱著小狗的男孩是 Noah（點 5）。" },
+        "Chloe": { point: 6, exp: "踢足球的女孩是 Chloe（點 6）。" }
+      }
+    },
+    L2: {
+      script: `Example: Hello! What's your name? - Hugo. H-U-G-O. How old are you? - I'm 9.\n1. What is your family name, Hugo? - It's Bell. B-E-L-L.\n2. Where do you live? - In Park Street. P-A-R-K.\n3. What number is your house? - It's number 14.\n4. Have you got a pet? - Yes, a rabbit. His name is Snow. S-N-O-W.\n5. How old is Snow? - He is 3 years old.`,
+      questions: [
+        { id: "l2_1", q: "1. What is Hugo's family name?", ans: ["bell"], exp: "對話中拼出 B-E-L-L，故為 Bell。" },
+        { id: "l2_2", q: "2. Where does Hugo live? ______ Street", ans: ["park"], exp: "對話中拼出 P-A-R-K，故為 Park。" },
+        { id: "l2_3", q: "3. What number is Hugo's house?", ans: ["14", "fourteen"], exp: "門牌號碼為 14（fourteen）。" },
+        { id: "l2_4", q: "4. What is the name of Hugo's rabbit?", ans: ["snow"], exp: "兔子的名字拼出 S-N-O-W，故為 Snow。" },
+        { id: "l2_5", q: "5. How old is Hugo's rabbit?", ans: ["3", "three"], exp: "兔子今年 3（three）歲。" }
+      ]
+    },
+    L3: {
+      script: `1. Which pet has Ben got? - Has Ben got a cat? - No, he's got a green frog.\n2. What is Lily doing now? - Is Lily swimming? - No, she is painting a picture.\n3. What is Dad's favourite fruit? - Do you like bananas, Dad? - They're OK, but pineapples are my favourite!\n4. Where is Tom's school bag? - Is it on the chair? - No, look! It's under the bed.\n5. What is Eva wearing today? - Is Eva wearing a dress? - No, she's wearing blue trousers and a yellow T-shirt.`,
+      questions: [
+        {
+          id: "l3_1", q: "1. Which pet has Ben got?",
+          opts: [{ k: "A", icon: "🐱", label: "a cat" }, { k: "B", icon: "🐸", label: "a frog" }, { k: "C", icon: "🐦", label: "a bird" }],
+          ans: "B", exp: "對話提到 Ben 養了一隻綠色青蛙（a green frog），選 B。"
+        },
+        {
+          id: "l3_2", q: "2. What is Lily doing now?",
+          opts: [{ k: "A", icon: "🏊‍♀️", label: "swimming" }, { k: "B", icon: "🎹", label: "playing piano" }, { k: "C", icon: "🎨", label: "painting" }],
+          ans: "C", exp: "Lily 正在畫畫（painting a picture），選 C。"
+        },
+        {
+          id: "l3_3", q: "3. What is Dad's favourite fruit?",
+          opts: [{ k: "A", icon: "🍍", label: "pineapple" }, { k: "B", icon: "🍌", label: "banana" }, { k: "C", icon: "🍎", label: "apple" }],
+          ans: "A", exp: "爸爸最喜歡的水果是鳳梨（pineapples），選 A。"
+        },
+        {
+          id: "l3_4", q: "4. Where is Tom's school bag?",
+          opts: [{ k: "A", icon: "🪑", label: "on the chair" }, { k: "B", icon: "🛏️", label: "under the bed" }, { k: "C", icon: "🚪", label: "next to door" }],
+          ans: "B", exp: "書包在床底下（under the bed），選 B。"
+        },
+        {
+          id: "l3_5", q: "5. What is Eva wearing today?",
+          opts: [{ k: "A", icon: "👗", label: "a dress" }, { k: "B", icon: "🩳", label: "shorts" }, { k: "C", icon: "👖", label: "trousers & T-shirt" }],
+          ans: "C", exp: "Eva 穿著長褲與黃色 T 恤（trousers and a yellow T-shirt），選 C。"
+        }
+      ]
+    },
+    L4: {
+      script: `Example: Can you see the balloon next to the window? Colour it red.\n1. Colour the balloon in the boy's hand yellow.\n2. Now find the balloon under the table. Colour it green.\n3. There is a balloon on the chair. Make that balloon blue.\n4. Can you see the balloon behind the cat? Colour it orange.\n5. Look at the balloon above the gift box. Colour it pink.`,
+      colors: [
+        { name: "yellow", hex: "#facc15" },
+        { name: "green", hex: "#22c55e" },
+        { name: "blue", hex: "#3b82f6" },
+        { name: "orange", hex: "#f97316" },
+        { name: "pink", hex: "#f472b6" }
+      ],
+      answers: {
+        1: { color: "yellow", exp: "1. 男孩手上的氣球應塗成 yellow（黃色）。" },
+        2: { color: "green", exp: "2. 桌子底下的氣球應塗成 green（綠色）。" },
+        3: { color: "blue", exp: "3. 椅子上面的氣球應塗成 blue（藍色）。" },
+        4: { color: "orange", exp: "4. 小貓後面的氣球應塗成 orange（橘色）。" },
+        5: { color: "pink", exp: "5. 禮物盒上方的氣球應塗成 pink（粉紅色）。" }
+      }
+    },
+    RW1: [
+      { id: "rw1_1", icon: "🖱️", text: "This is a mouse.", ans: "✔", exp: "圖片為電腦滑鼠（mouse），敘述正確，選 ✔。" },
+      { id: "rw1_2", icon: "🏍️", text: "This is a helicopter.", ans: "✕", exp: "圖片為機車（motorbike），不是直升機，選 ✕。" },
+      { id: "rw1_3", icon: "🕒", text: "This is a clock.", ans: "✔", exp: "圖片為時鐘（clock），敘述正確，選 ✔。" },
+      { id: "rw1_4", icon: "🧦", text: "These are shells.", ans: "✕", exp: "圖片為襪子（a sock），不是貝殼，選 ✕。" },
+      { id: "rw1_5", icon: "🪑🪑", text: "These are chairs.", ans: "✔", exp: "圖片為兩張椅子（chairs），敘述正確，選 ✔。" }
+    ],
+    RW2: [
+      { id: "rw2_1", text: "1. The man is playing a guitar.", ans: "yes", exp: "沙發上的男士正在彈吉他，寫 yes。" },
+      { id: "rw2_2", text: "2. The window is open.", ans: "no", exp: "左側窗戶是關閉的，寫 no。" },
+      { id: "rw2_3", text: "3. Two children are dancing.", ans: "yes", exp: "畫面中有兩個小孩正在跳舞，寫 yes。" },
+      { id: "rw2_4", text: "4. The woman is holding a drink.", ans: "yes", exp: "右側女士手上拿著飲料，寫 yes。" },
+      { id: "rw2_5", text: "5. The cat is on the sofa.", ans: "no", exp: "小貓在橘色扶手椅底下，不在沙發上，寫 no。" }
+    ],
+    RW3: [
+      { id: "rw3_1", icon: "🦆", letters: ["k", "c", "u", "d"], ans: "duck", exp: "圖片為鴨子，重組為 duck。" },
+      { id: "rw3_2", icon: "🐭", letters: ["e", "u", "m", "o", "s"], ans: "mouse", exp: "圖片為老鼠，重組為 mouse。" },
+      { id: "rw3_3", icon: "🦛", letters: ["p", "i", "h", "o", "p"], ans: "hippo", exp: "圖片為河馬，重組為 hippo。" },
+      { id: "rw3_4", icon: "🐵", letters: ["y", "e", "k", "n", "o", "m"], ans: "monkey", exp: "圖片為猴子，重組為 monkey。" },
+      { id: "rw3_5", icon: "🐔", letters: ["n", "e", "k", "c", "i", "h", "c"], ans: "chicken", exp: "圖片為公雞/小雞，重組為 chicken。" }
+    ],
+    RW4: {
+      bank: ["animals (範例)", "lakes", "legs", "back", "fish", "sand", "kite", "pencil"],
+      answers: {
+        1: { ans: "lakes", exp: "1. 有些海龜住在海裡，有些住在湖泊（lakes）附近。" },
+        2: { ans: "legs", exp: "2. 海龜有四隻短腿（legs）。" },
+        3: { ans: "back", exp: "3. 背部（back）上有堅硬的殼。" },
+        4: { ans: "fish", exp: "4. 喜歡吃植物和小魚（fish）。" },
+        5: { ans: "sand", exp: "5. 下午常在溫暖的沙地（sand）上曬太陽睡覺。" }
+      }
+    },
+    RW5: [
+      { id: "rw5_1", q: "1. What are the children playing with? → some toy ______", ans: ["spiders", "spider"], exp: "圖 1 顯示孩子在玩玩具蜘蛛，填 spiders（或 spider）。" },
+      { id: "rw5_2", q: "2. What is Mum standing on? → a ______", ans: ["chair"], exp: "圖 2 媽媽站在椅子上放盤子，填 chair。" },
+      { id: "rw5_3", q: "3. Where is the spider in Picture 2? → on Mum's ______", ans: ["shoe", "shoes"], exp: "圖 2 蜘蛛在媽媽的鞋子上，填 shoe（或 shoes）。" },
+      { id: "rw5_4", q: "4. Who is pointing in Picture 3? → the ______", ans: ["girl", "sister", "daughter"], exp: "圖 3 正在用手指著媽媽的是女孩，填 girl（亦可接受 sister / daughter）。" },
+      { id: "rw5_5", q: "5. Where are the children in Picture 3? → in the ______", ans: ["garden", "yard", "backyard"], exp: "圖 3 兩個孩子站在戶外花園裡，填 garden（亦可接受 yard / backyard）。" }
+    ]
+  };
+
+  /* ================= 狀態管理 ================= */
+  const state = {
+    activeTab: "listening",
+    timeLeft: 20 * 60,
+    timerRunning: true,
+    submitted: false,
+    selectedName: null,
+    l1Matches: { "Grace (範例)": 1 },
+    l3Choice: {},
+    activeColor: "yellow",
+    l4Paint: {},
+    rw1Choice: {},
+    rw2Choice: {},
+    activeClozeSlot: "rw4-1"
+  };
+
+  /* ================= 初始化渲染 ================= */
+  function init() {
+    renderL1();
+    renderL2();
+    renderL3();
+    renderL4Palette();
+    renderRW1();
+    renderRW2();
+    renderRW3();
+    renderRW4Bank();
+    renderRW5();
+    setupTabs();
+    startTimer();
+  }
+
+  function setupTabs() {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        document.getElementById(tab).classList.add("active");
+        state.timeLeft = 20 * 60;
+        updateTimerText();
+      });
+    });
+  }
+
+  /* 計時器 */
+  function startTimer() {
+    setInterval(() => {
+      if (!state.timerRunning || state.submitted) return;
+      if (state.timeLeft > 0) {
+        state.timeLeft--;
+        updateTimerText();
+      }
+    }, 1000);
+  }
+  function updateTimerText() {
+    const m = String(Math.floor(state.timeLeft / 60)).padStart(2, "0");
+    const s = String(state.timeLeft % 60).padStart(2, "0");
+    const label = state.activeTab === "listening" ? "Listening" : "R & W";
+    const el = document.getElementById("timerDisplay");
+    el.textContent = `${label} ${m}:${s}`;
+    el.classList.toggle("warn", state.timeLeft <= 120);
+  }
+  document.getElementById("toggleTimerBtn").addEventListener("click", (e) => {
+    state.timerRunning = !state.timerRunning;
+    e.target.textContent = state.timerRunning ? "暫停計時" : "繼續計時";
+  });
+
+  /* 語音朗讀 */
+  function speakPart(partKey) {
+    if (!("speechSynthesis" in window)) {
+      alert("您的瀏覽器不支援語音合成，請點擊「顯示聽力稿」檢視內容。");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(EXAM_DATA[partKey].script);
+    utter.lang = document.getElementById("voiceAccent").value;
+    utter.rate = 0.88;
+    window.speechSynthesis.speak(utter);
+  }
+  function stopSpeech() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+  function toggleScript(id) {
+    const box = document.getElementById(id);
+    const key = id.replace("script-", "");
+    box.textContent = EXAM_DATA[key].script;
+    box.classList.toggle("show");
+  }
+
+  /* L1 渲染與互動 */
+  function renderL1() {
+    const container = document.getElementById("l1-names");
+    container.innerHTML = "";
+    EXAM_DATA.L1.names.forEach(name => {
+      const div = document.createElement("div");
+      const matchedPt = state.l1Matches[name];
+      const isFixed = EXAM_DATA.L1.answers[name]?.fixed;
+      div.className = "name-item" + (state.selectedName === name ? " selected" : "");
+      div.innerHTML = `<span>${name}</span><span class="name-tag">${matchedPt ? "已連 → 點 " + matchedPt : "未配對"}</span>`;
+      if (!isFixed && !state.submitted) {
+        div.onclick = () => {
+          state.selectedName = name;
+          renderL1();
+        };
+      }
+      container.appendChild(div);
+    });
+  }
+  function selectHotspot(pt) {
+    if (state.submitted) return;
+    if (!state.selectedName) {
+      alert("請先點選左側的一個人名，再點擊圖上對應的人物圓點！");
+      return;
+    }
+    // 清除其他佔用該點的人名
+    Object.keys(state.l1Matches).forEach(k => {
+      if (k !== "Grace (範例)" && state.l1Matches[k] === pt) delete state.l1Matches[k];
+    });
+    state.l1Matches[state.selectedName] = pt;
+    state.selectedName = null;
+    renderL1();
+  }
+
+  /* L2 渲染 */
+  function renderL2() {
+    const box = document.getElementById("l2-questions");
+    box.innerHTML = EXAM_DATA.L2.questions.map(item => `
+      <div class="q-row" id="row-${item.id}">
+        <div class="q-flex">
+          <label for="${item.id}"><strong>${item.q}</strong></label>
+          <input type="text" id="${item.id}" placeholder="請輸入名字或數字" autocomplete="off" />
+        </div>
+        <div class="exp-box" id="exp-${item.id}">${item.exp}</div>
+      </div>
+    `).join("");
+  }
+
+  /* L3 渲染 */
+  function renderL3() {
+    const box = document.getElementById("l3-questions");
+    box.innerHTML = EXAM_DATA.L3.questions.map(item => `
+      <div class="q-row" id="row-${item.id}">
+        <div><strong>${item.q}</strong></div>
+        <div class="mc-grid">
+          ${item.opts.map(o => `
+            <div class="mc-option" id="opt-${item.id}-${o.k}" onclick="chooseL3('${item.id}','${o.k}')">
+              <span class="mc-emoji">${o.icon}</span>
+              <strong>${o.k}.</strong> ${o.label}
+            </div>
+          `).join("")}
+        </div>
+        <div class="exp-box" id="exp-${item.id}">${item.exp}</div>
+      </div>
+    `).join("");
+  }
+  function chooseL3(qid, key) {
+    if (state.submitted) return;
+    state.l3Choice[qid] = key;
+    ["A", "B", "C"].forEach(k => {
+      document.getElementById(`opt-${qid}-${k}`).classList.toggle("selected", k === key);
+    });
+  }
+
+  /* L4 渲染與著色 */
+  function renderL4Palette() {
+    const pal = document.getElementById("l4-palette");
+    pal.innerHTML = EXAM_DATA.L4.colors.map(c => `
+      <div class="swatch ${state.activeColor === c.name ? "active" : ""}" onclick="selectColor('${c.name}')">
+        <span class="dot" style="background:${c.hex};"></span>
+        <span>${c.name}</span>
+      </div>
+    `).join("");
+  }
+  function selectColor(colorName) {
+    state.activeColor = colorName;
+    renderL4Palette();
+  }
+  function paintBalloon(num) {
+    if (state.submitted) return;
+    const colorObj = EXAM_DATA.L4.colors.find(c => c.name === state.activeColor);
+    if (!colorObj) return;
+    state.l4Paint[num] = colorObj.name;
+    document.getElementById(`balloon-${num}`).setAttribute("fill", colorObj.hex);
+  }
+
+  /* R&W Part 1 */
+  function renderRW1() {
+    const box = document.getElementById("rw1-questions");
+    box.innerHTML = EXAM_DATA.RW1.map((item, idx) => `
+      <div class="q-row" id="row-${item.id}">
+        <div style="text-align:center;font-size:2.4rem;">${item.icon}</div>
+        <div style="text-align:center;font-weight:700;margin-top:4px;">${idx + 1}. ${item.text}</div>
+        <div class="toggle-group">
+          <button type="button" class="toggle-btn" id="btn-${item.id}-T" onclick="chooseRW1('${item.id}','✔')">✔</button>
+          <button type="button" class="toggle-btn" id="btn-${item.id}-F" onclick="chooseRW1('${item.id}','✕')">✕</button>
+        </div>
+        <div class="exp-box" id="exp-${item.id}">${item.exp}</div>
+      </div>
+    `).join("");
+  }
+  function chooseRW1(id, val) {
+    if (state.submitted) return;
+    state.rw1Choice[id] = val;
+    document.getElementById(`btn-${id}-T`).classList.toggle("selected", val === "✔");
+    document.getElementById(`btn-${id}-F`).classList.toggle("selected", val === "✕");
+  }
+
+  /* R&W Part 2 */
+  function renderRW2() {
+    const box = document.getElementById("rw2-questions");
+    box.innerHTML = EXAM_DATA.RW2.map(item => `
+      <div class="q-row" id="row-${item.id}">
+        <div class="q-flex">
+          <strong>${item.text}</strong>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="toggle-btn" style="width:74px;" id="btn-${item.id}-yes" onclick="chooseRW2('${item.id}','yes')">yes</button>
+            <button type="button" class="toggle-btn" style="width:74px;" id="btn-${item.id}-no" onclick="chooseRW2('${item.id}','no')">no</button>
+          </div>
+        </div>
+        <div class="exp-box" id="exp-${item.id}">${item.exp}</div>
+      </div>
+    `).join("");
+  }
+  function chooseRW2(id, val) {
+    if (state.submitted) return;
+    state.rw2Choice[id] = val;
+    document.getElementById(`btn-${id}-yes`).classList.toggle("selected", val === "yes");
+    document.getElementById(`btn-${id}-no`).classList.toggle("selected", val === "no");
+  }
+
+  /* R&W Part 3 */
+  function renderRW3() {
+    const box = document.getElementById("rw3-questions");
+    box.innerHTML = EXAM_DATA.RW3.map((item, idx) => `
+      <div class="q-row" id="row-${item.id}">
+        <div class="q-flex">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:2rem;">${idx + 1}. ${item.icon}</span>
+            <div class="tiles">${item.letters.map(l => `<span class="tile">${l}</span>`).join("")}</div>
+          </div>
+          <input type="text" id="${item.id}" placeholder="拼出單字" autocomplete="off" />
+        </div>
+        <div class="exp-box" id="exp-${item.id}">${item.exp}</div>
+      </div>
+    `).join("");
+  }
+
+  /* R&W Part 4 */
+  function renderRW4Bank() {
+    const bank = document.getElementById("rw4-bank");
+    bank.innerHTML = EXAM_DATA.RW4.bank.map(word => {
+      const isExample = word.includes("範例");
+      return `<button type="button" class="bank-chip ${isExample ? "used" : ""}" ${isExample ? "disabled" : ""} onclick="fillCloze('${word}')">${word}</button>`;
+    }).join("");
+
+    for (let i = 1; i <= 5; i++) {
+      const inp = document.getElementById(`rw4-${i}`);
+      inp.addEventListener("focus", () => { state.activeClozeSlot = `rw4-${i}`; });
+    }
+  }
+  function fillCloze(word) {
+    if (state.submitted) return;
+    const slot = document.getElementById(state.activeClozeSlot);
+    if (slot) {
+      slot.value = word;
+      const idx = Number(state.activeClozeSlot.split("-")[1]);
+      if (idx < 5) state.activeClozeSlot = `rw4-${idx + 1}`;
+    }
+  }
+
+  /* R&W Part 5 */
+  function renderRW5() {
+    const box = document.getElementById("rw5-questions");
+    box.innerHTML = EXAM_DATA.RW5.map(item => `
+      <div class="q-row" id="row-${item.id}">
+        <div class="q-flex">
+          <label for="${item.id}"><strong>${item.q}</strong></label>
+          <input type="text" id="${item.id}" placeholder="限填 1 個英文單字" autocomplete="off" />
+        </div>
+        <div class="exp-box" id="exp-${item.id}">${item.exp}</div>
+      </div>
+    `).join("");
+  }
+
+  /* ================= 自動批改與解析 ================= */
+  document.getElementById("submitExamBtn").addEventListener("click", gradeExam);
+
+  function norm(str) {
+    return (str || "").trim().toLowerCase();
+  }
+
+  function gradeExam() {
+    if (state.submitted) return;
+    state.submitted = true;
+    state.timerRunning = false;
+    stopSpeech();
+
+    let lis = 0;
+    let rw = 0;
+
+    // 1. 批改 L1
+    let l1Html = "";
+    ["Leo", "Mia", "Sam", "Noah", "Chloe"].forEach(name => {
+      const rule = EXAM_DATA.L1.answers[name];
+      const ok = state.l1Matches[name] === rule.point;
+      if (ok) lis++;
+      l1Html += `<div class="q-row ${ok ? "correct" : "wrong"}">${ok ? "✅" : "❌"} <strong>${name}</strong>：${rule.exp}</div>`;
+    });
+    document.getElementById("l1-feedback").innerHTML = l1Html;
+
+    // 2. 批改 L2
+    EXAM_DATA.L2.questions.forEach(item => {
+      const val = norm(document.getElementById(item.id).value);
+      const ok = item.ans.includes(val);
+      if (ok) lis++;
+      markRow(item.id, ok);
+    });
+
+    // 3. 批改 L3
+    EXAM_DATA.L3.questions.forEach(item => {
+      const ok = state.l3Choice[item.id] === item.ans;
+      if (ok) lis++;
+      markRow(item.id, ok);
+    });
+
+    // 4. 批改 L4
+    let l4Html = "";
+    for (let i = 1; i <= 5; i++) {
+      const rule = EXAM_DATA.L4.answers[i];
+      const ok = state.l4Paint[i] === rule.color;
+      if (ok) lis++;
+      l4Html += `<div class="q-row ${ok ? "correct" : "wrong"}">${ok ? "✅" : "❌"} ${rule.exp}（你的作答：${state.l4Paint[i] || "未著色"}）</div>`;
+    }
+    document.getElementById("l4-feedback").innerHTML = l4Html;
+
+    // 5. 批改 RW1
+    EXAM_DATA.RW1.forEach(item => {
+      const ok = state.rw1Choice[item.id] === item.ans;
+      if (ok) rw++;
+      markRow(item.id, ok);
+    });
+
+    // 6. 批改 RW2
+    EXAM_DATA.RW2.forEach(item => {
+      const ok = state.rw2Choice[item.id] === item.ans;
+      if (ok) rw++;
+      markRow(item.id, ok);
+    });
+
+    // 7. 批改 RW3
+    EXAM_DATA.RW3.forEach(item => {
+      const val = norm(document.getElementById(item.id).value);
+      const ok = val === item.ans;
+      if (ok) rw++;
+      markRow(item.id, ok);
+    });
+
+    // 8. 批改 RW4
+    let rw4Html = "";
+    for (let i = 1; i <= 5; i++) {
+      const inp = document.getElementById(`rw4-${i}`);
+      const rule = EXAM_DATA.RW4.answers[i];
+      const ok = norm(inp.value) === rule.ans;
+      if (ok) rw++;
+      inp.style.borderColor = ok ? "#16a34a" : "#dc2626";
+      rw4Html += `<div class="q-row ${ok ? "correct" : "wrong"}">${ok ? "✅" : "❌"} ${rule.exp}</div>`;
+    }
+    document.getElementById("rw4-feedback").innerHTML = rw4Html;
+
+    // 9. 批改 RW5
+    EXAM_DATA.RW5.forEach(item => {
+      const raw = norm(document.getElementById(item.id).value);
+      const wordCount = raw ? raw.split(/\s+/).length : 0;
+      const ok = wordCount === 1 && item.ans.includes(raw);
+      if (ok) rw++;
+      markRow(item.id, ok);
+    });
+
+    // 顯示總分
+    const total = lis + rw;
+    document.getElementById("totalScore").textContent = `${total} / 45`;
+    document.getElementById("lisScore").textContent = `${lis} / 20`;
+    document.getElementById("rwScore").textContent = `${rw} / 25`;
+    document.getElementById("resultAdvice").textContent =
+      total >= 38 ? "表現非常穩健！各題型規則與單字拼寫掌握度高，可進一步練習正式計時節奏。" :
+      total >= 27 ? "基礎已具雛形！建議重點檢視上方標示 ❌ 的拼字題（Part 3）與方位詞題型。" :
+      "建議先打開各部分的「顯示聽力稿」對照場景圖，熟悉高頻單字與方位詞（in / on / under / behind）後再挑戰一次。";
+
+    const modal = document.getElementById("resultModal");
+    modal.style.display = "block";
+    modal.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function markRow(id, isCorrect) {
+    const row = document.getElementById(`row-${id}`);
+    const exp = document.getElementById(`exp-${id}`);
+    if (row) row.classList.add(isCorrect ? "correct" : "wrong");
+    if (exp) exp.classList.add("show");
+  }
+
+  function resetExam() {
+    location.reload();
+  }
+
+  init();
+</script>
+</body>
+</html>
